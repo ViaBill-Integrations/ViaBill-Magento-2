@@ -16,7 +16,7 @@ class TransferFactory implements TransferFactoryInterface
     /**
      * The ViaBill module version
      */
-    public const ADDON_VERSION = '5.1.4';
+    public const ADDON_VERSION = '5.1.5';
 
     /**
      * @var TransferBuilder

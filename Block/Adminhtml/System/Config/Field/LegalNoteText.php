@@ -34,6 +34,8 @@ class LegalNoteText extends Field
     }
 
     /**
+     * Render the read-only legal note text and the script that follows the language field.
+     *
      * @param AbstractElement $element
      * @return string
      */

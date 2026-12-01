@@ -5,21 +5,21 @@
  */
 namespace Viabillhq\Payment\Model\Adminhtml\Backend;
 
-use Magento\Framework\App\Config\Value;
-use Viabillhq\Payment\Model\LegalNote;
-
 /**
- * Extra CSS of the legal note. Only CSS declarations are kept, see
- * LegalNote::sanitizeExtraCss().
+ * Extra CSS of the legal note.
+ *
+ * Only CSS declarations are kept, see LegalNote::sanitizeExtraCss().
  */
-class LegalNoteExtraCss extends Value
+class LegalNoteExtraCss extends AbstractLegalNoteValue
 {
     /**
+     * Store only the CSS declarations of the extra CSS.
+     *
      * @return $this
      */
     public function beforeSave()
     {
-        $this->setValue(LegalNote::sanitizeExtraCss((string) $this->getValue()));
+        $this->setValue($this->legalNote->sanitizeExtraCss((string) $this->getValue()));
 
         return parent::beforeSave();
     }

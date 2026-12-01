@@ -210,8 +210,10 @@ class Callback extends Action implements CsrfAwareActionInterface
     private function validateOrder($order, $requestData)
     {
         if (!$order) {
-            $this->debugLog('Payment Callback: unknown order '.$requestData['orderNumber'],
-                DebugLevels::DEBUG_LEVEL_PRIORITY_BASIC);
+            $this->debugLog(
+                'Payment Callback: unknown order ' . $requestData['orderNumber'],
+                DebugLevels::DEBUG_LEVEL_PRIORITY_BASIC
+            );
             throw new \InvalidArgumentException('Unknown order', 404);
         }
 

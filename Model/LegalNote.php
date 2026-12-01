@@ -8,13 +8,13 @@ namespace Viabillhq\Payment\Model;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Escaper;
 use Magento\Framework\File\Csv;
+use Magento\Framework\Filesystem\Driver\File;
 use Magento\Framework\Module\Dir;
 use Magento\Framework\Module\Dir\Reader;
 use Magento\Store\Model\ScopeInterface;
 
 /**
- * Legal note (credit warning) shown next to the ViaBill payment methods at the
- * checkout.
+ * Legal note (credit warning) shown next to the ViaBill payment methods at the checkout.
  *
  * It is always shown. The text is the default legal note, translated in the
  * module's i18n files, in the store view's language ("auto") or in a fixed
@@ -23,57 +23,58 @@ use Magento\Store\Model\ScopeInterface;
  */
 class LegalNote
 {
-    const CONFIG_PATH_LANGUAGE = 'payment/viabill/legal_note_language';
+    public const CONFIG_PATH_LANGUAGE = 'payment/viabill/legal_note_language';
 
     // Styling of the legal note, see getStyle()
-    const CONFIG_PATH_FONT_SIZE = 'payment/viabill/legal_note_font_size';
-    const CONFIG_PATH_FONT_STYLE = 'payment/viabill/legal_note_font_style';
-    const CONFIG_PATH_COLOR = 'payment/viabill/legal_note_color';
-    const CONFIG_PATH_ALIGN = 'payment/viabill/legal_note_align';
-    const CONFIG_PATH_EXTRA_CSS = 'payment/viabill/legal_note_extra_css';
-    const CONFIG_PATH_MARGIN_TOP = 'payment/viabill/legal_note_margin_top';
-    const CONFIG_PATH_MARGIN_BOTTOM = 'payment/viabill/legal_note_margin_bottom';
-    const CONFIG_PATH_MARGIN_LEFT = 'payment/viabill/legal_note_margin_left';
+    public const CONFIG_PATH_FONT_SIZE = 'payment/viabill/legal_note_font_size';
+    public const CONFIG_PATH_FONT_STYLE = 'payment/viabill/legal_note_font_style';
+    public const CONFIG_PATH_COLOR = 'payment/viabill/legal_note_color';
+    public const CONFIG_PATH_ALIGN = 'payment/viabill/legal_note_align';
+    public const CONFIG_PATH_EXTRA_CSS = 'payment/viabill/legal_note_extra_css';
+    public const CONFIG_PATH_MARGIN_TOP = 'payment/viabill/legal_note_margin_top';
+    public const CONFIG_PATH_MARGIN_BOTTOM = 'payment/viabill/legal_note_margin_bottom';
+    public const CONFIG_PATH_MARGIN_LEFT = 'payment/viabill/legal_note_margin_left';
 
-    const LANGUAGE_AUTO = 'auto';
+    public const LANGUAGE_AUTO = 'auto';
 
     /**
      * Default font style: the same as the payment method name.
      */
-    const DEFAULT_FONT_STYLE = 'normal';
+    public const DEFAULT_FONT_STYLE = 'normal';
 
     /**
-     * Default margins of the legal note. It is shown right below the logo, so
-     * 4px above it gives a small gap in any theme; negative margins would depend
-     * on the theme, so none is used.
+     * Default margins of the legal note.
+     *
+     * It is shown right below the logo, so 4px above it gives a small gap in
+     * any theme; negative margins would depend on the theme, so none is used.
      */
-    const DEFAULT_MARGINS = [
+    public const DEFAULT_MARGINS = [
         self::CONFIG_PATH_MARGIN_TOP => '4px',
         self::CONFIG_PATH_MARGIN_BOTTOM => '0px',
         self::CONFIG_PATH_MARGIN_LEFT => '0px',
     ];
 
-    const FONT_STYLES = ['normal', 'bold', 'italic', 'bold-italic'];
+    public const FONT_STYLES = ['normal', 'bold', 'italic', 'bold-italic'];
 
-    const ALIGNMENTS = ['left', 'center', 'right'];
+    public const ALIGNMENTS = ['left', 'center', 'right'];
 
     /**
-     * Default legal note. It must be identical to the text in getDefaultText(),
-     * which is the one the translation tools pick up.
+     * Default legal note.
+     *
+     * It must be identical to the text in getDefaultText(), which is the one
+     * the translation tools pick up.
      */
-    const DEFAULT_TEXT = 'Warning! Borrow responsibly - it costs money.';
+    public const DEFAULT_TEXT = 'Warning! Borrow responsibly - it costs money.';
 
     /**
      * HTML tags the legal note may contain, e.g. a link to the terms.
      */
-    const ALLOWED_TAGS = ['a', 'b', 'strong', 'em', 'i', 'br', 'p', 'span'];
+    public const ALLOWED_TAGS = ['a', 'b', 'strong', 'em', 'i', 'br', 'p', 'span'];
 
     /**
      * Locales of the module's i18n files for the fixed languages.
-     *
-     * @var array
      */
-    private static $locales = [
+    private const LOCALES = [
         'da' => 'da_DK',
         'es' => 'es_ES',
     ];
@@ -99,6 +100,11 @@ class LegalNote
     private $csv;
 
     /**
+     * @var File
+     */
+    private $fileDriver;
+
+    /**
      * Translations read from the module's i18n files, keyed by locale.
      *
      * @var array
@@ -110,22 +116,26 @@ class LegalNote
      * @param Escaper $escaper
      * @param Reader $moduleReader
      * @param Csv $csv
+     * @param File $fileDriver
      */
     public function __construct(
         ScopeConfigInterface $scopeConfig,
         Escaper $escaper,
         Reader $moduleReader,
-        Csv $csv
+        Csv $csv,
+        File $fileDriver
     ) {
         $this->scopeConfig = $scopeConfig;
         $this->escaper = $escaper;
         $this->moduleReader = $moduleReader;
         $this->csv = $csv;
+        $this->fileDriver = $fileDriver;
     }
 
     /**
-     * Return the legal note to show at the checkout: the default text in the
-     * language of the language setting.
+     * Return the legal note to show at the checkout.
+     *
+     * It is the default text in the language of the language setting.
      *
      * @param int|null $storeId
      * @return string Escaped HTML.
@@ -153,14 +163,15 @@ class LegalNote
     }
 
     /**
-     * Return a valid CSS margin, or empty string. A plain number is taken as
-     * pixels, and negative values are allowed, e.g. to move the legal note
-     * closer to the payment method name.
+     * Return a valid CSS margin, or empty string.
+     *
+     * A plain number is taken as pixels, and negative values are allowed, e.g.
+     * to move the legal note closer to the payment method name.
      *
      * @param mixed $value Value entered by the merchant
      * @return string
      */
-    public static function sanitizeMargin($value)
+    public function sanitizeMargin($value)
     {
         $value = is_string($value) ? strtolower(trim($value)) : '';
         $value = str_replace(',', '.', $value);
@@ -181,7 +192,7 @@ class LegalNote
      * @param string $path One of the CONFIG_PATH_MARGIN_* paths
      * @return string
      */
-    public static function getDefaultMargin($path)
+    public function getDefaultMargin($path)
     {
         return isset(self::DEFAULT_MARGINS[$path]) ? self::DEFAULT_MARGINS[$path] : '0px';
     }
@@ -195,14 +206,15 @@ class LegalNote
      */
     private function getMargin($path, $storeId)
     {
-        $margin = self::sanitizeMargin($this->getConfigValue($path, $storeId));
+        $margin = $this->sanitizeMargin($this->getConfigValue($path, $storeId));
 
-        return $margin !== '' ? $margin : self::getDefaultMargin($path);
+        return $margin !== '' ? $margin : $this->getDefaultMargin($path);
     }
 
     /**
-     * Return the inline style of the legal note, built from the styling
-     * settings, e.g. "font-weight:600;color:#cc0000". It is not escaped.
+     * Return the inline style of the legal note, built from the styling settings.
+     *
+     * For example "font-weight:600;color:#cc0000". It is not escaped.
      *
      * @param int|null $storeId
      * @return string
@@ -211,7 +223,7 @@ class LegalNote
     {
         $declarations = [];
 
-        $fontSize = self::sanitizeFontSize($this->getConfigValue(self::CONFIG_PATH_FONT_SIZE, $storeId));
+        $fontSize = $this->sanitizeFontSize($this->getConfigValue(self::CONFIG_PATH_FONT_SIZE, $storeId));
         if ($fontSize !== '') {
             $declarations[] = 'font-size:' . $fontSize;
         }
@@ -223,7 +235,7 @@ class LegalNote
         $declarations[] = 'font-weight:' . (strpos($fontStyle, 'bold') !== false ? '600' : 'normal');
         $declarations[] = 'font-style:' . (strpos($fontStyle, 'italic') !== false ? 'italic' : 'normal');
 
-        $color = self::sanitizeColor($this->getConfigValue(self::CONFIG_PATH_COLOR, $storeId));
+        $color = $this->sanitizeColor($this->getConfigValue(self::CONFIG_PATH_COLOR, $storeId));
         if ($color !== '') {
             $declarations[] = 'color:' . $color;
         }
@@ -238,7 +250,7 @@ class LegalNote
         $declarations[] = 'margin-left:' . $this->getMargin(self::CONFIG_PATH_MARGIN_LEFT, $storeId);
 
         // The extra CSS comes last, so it can override the controls above.
-        $extraCss = self::sanitizeExtraCss($this->getConfigValue(self::CONFIG_PATH_EXTRA_CSS, $storeId));
+        $extraCss = $this->sanitizeExtraCss($this->getConfigValue(self::CONFIG_PATH_EXTRA_CSS, $storeId));
         if ($extraCss !== '') {
             $declarations[] = $extraCss;
         }
@@ -247,13 +259,14 @@ class LegalNote
     }
 
     /**
-     * Return a valid CSS font size, or empty string. A plain number is taken
-     * as pixels.
+     * Return a valid CSS font size, or empty string.
+     *
+     * A plain number is taken as pixels.
      *
      * @param mixed $value Value entered by the merchant
      * @return string
      */
-    public static function sanitizeFontSize($value)
+    public function sanitizeFontSize($value)
     {
         $value = is_string($value) ? strtolower(trim($value)) : '';
         $value = str_replace(',', '.', $value);
@@ -274,7 +287,7 @@ class LegalNote
      * @param mixed $value Value entered by the merchant
      * @return string
      */
-    public static function sanitizeColor($value)
+    public function sanitizeColor($value)
     {
         $value = is_string($value) ? trim($value) : '';
 
@@ -282,15 +295,15 @@ class LegalNote
     }
 
     /**
-     * Return the extra CSS declarations (e.g. "padding: 8px; border: 1px solid
-     * #ccc") in a form that is safe to print inside a style attribute. Only
-     * declarations are supported, so anything that could open a new rule or
-     * a tag is removed.
+     * Return the extra CSS declarations in a form that is safe to print inside a style attribute.
+     *
+     * For example "padding: 8px; border: 1px solid #ccc". Only declarations are
+     * supported, so anything that could open a new rule or a tag is removed.
      *
      * @param mixed $css Value entered by the merchant
      * @return string
      */
-    public static function sanitizeExtraCss($css)
+    public function sanitizeExtraCss($css)
     {
         if (!is_string($css) || trim($css) === '') {
             return '';
@@ -329,17 +342,19 @@ class LegalNote
             return self::DEFAULT_TEXT;
         }
 
-        if (isset(self::$locales[$language])) {
-            return $this->translateFromFile(self::$locales[$language], self::DEFAULT_TEXT);
+        if (isset(self::LOCALES[$language])) {
+            return $this->translateFromFile(self::LOCALES[$language], self::DEFAULT_TEXT);
         }
 
         return (string) __('Warning! Borrow responsibly - it costs money.');
     }
 
     /**
-     * Return the translation of a text from the module's i18n file of the given
-     * locale, or the text itself if it is not translated there. The file is
-     * read directly, so the locale does not have to be used by any store view.
+     * Return the translation of a text from the module's i18n file of the given locale.
+     *
+     * If the text is not translated there, the text itself is returned. The
+     * file is read directly, so the locale does not have to be used by any
+     * store view.
      *
      * @param string $locale
      * @param string $text
@@ -352,12 +367,12 @@ class LegalNote
             $file = $this->moduleReader->getModuleDir(Dir::MODULE_I18N_DIR, 'Viabillhq_Payment')
                 . '/' . $locale . '.csv';
 
-            if (is_file($file)) {
-                try {
+            try {
+                if ($this->fileDriver->isFile($file)) {
                     $this->translations[$locale] = $this->csv->getDataPairs($file);
-                } catch (\Exception $e) {
-                    $this->translations[$locale] = [];
                 }
+            } catch (\Exception $e) {
+                $this->translations[$locale] = [];
             }
         }
 

@@ -95,5 +95,4 @@ class Debug extends Base
 
         return false;
     }
-
 }

@@ -5,23 +5,23 @@
  */
 namespace Viabillhq\Payment\Model\Adminhtml\Backend;
 
-use Magento\Framework\App\Config\Value;
 use Magento\Framework\Exception\LocalizedException;
-use Viabillhq\Payment\Model\LegalNote;
 
 /**
  * Text color of the legal note; empty means the text color of the theme.
  */
-class LegalNoteColor extends Value
+class LegalNoteColor extends AbstractLegalNoteValue
 {
     /**
+     * Validate the text color and store it trimmed.
+     *
      * @return $this
      * @throws LocalizedException
      */
     public function beforeSave()
     {
         $value = trim((string) $this->getValue());
-        $color = LegalNote::sanitizeColor($value);
+        $color = $this->legalNote->sanitizeColor($value);
 
         if ($value !== '' && $color === '') {
             throw new LocalizedException(

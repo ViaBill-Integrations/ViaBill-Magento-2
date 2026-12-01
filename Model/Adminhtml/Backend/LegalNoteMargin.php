@@ -5,24 +5,26 @@
  */
 namespace Viabillhq\Payment\Model\Adminhtml\Backend;
 
-use Magento\Framework\App\Config\Value;
 use Magento\Framework\Exception\LocalizedException;
-use Viabillhq\Payment\Model\LegalNote;
 
 /**
- * Margin of the legal note (top, bottom or left). It is stored in its
- * normalized form (e.g. "-12" becomes "-12px"); empty means the default.
+ * Margin of the legal note (top, bottom or left).
+ *
+ * It is stored in its normalized form (e.g. "-12" becomes "-12px"); empty
+ * means the default.
  */
-class LegalNoteMargin extends Value
+class LegalNoteMargin extends AbstractLegalNoteValue
 {
     /**
+     * Validate the margin and store it in its normalized form, or the default if empty.
+     *
      * @return $this
      * @throws LocalizedException
      */
     public function beforeSave()
     {
         $value = trim((string) $this->getValue());
-        $margin = LegalNote::sanitizeMargin($value);
+        $margin = $this->legalNote->sanitizeMargin($value);
 
         if ($value !== '' && $margin === '') {
             throw new LocalizedException(
@@ -30,7 +32,7 @@ class LegalNoteMargin extends Value
             );
         }
 
-        $this->setValue($margin !== '' ? $margin : LegalNote::getDefaultMargin($this->getPath()));
+        $this->setValue($margin !== '' ? $margin : $this->legalNote->getDefaultMargin($this->getPath()));
 
         return parent::beforeSave();
     }

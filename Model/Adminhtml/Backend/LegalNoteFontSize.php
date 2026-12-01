@@ -5,24 +5,26 @@
  */
 namespace Viabillhq\Payment\Model\Adminhtml\Backend;
 
-use Magento\Framework\App\Config\Value;
 use Magento\Framework\Exception\LocalizedException;
-use Viabillhq\Payment\Model\LegalNote;
 
 /**
- * Font size of the legal note. It is stored in its normalized form (e.g. "14"
- * becomes "14px"); empty means the font size of the theme.
+ * Font size of the legal note.
+ *
+ * It is stored in its normalized form (e.g. "14" becomes "14px"); empty
+ * means the font size of the theme.
  */
-class LegalNoteFontSize extends Value
+class LegalNoteFontSize extends AbstractLegalNoteValue
 {
     /**
+     * Validate the font size and store it in its normalized form.
+     *
      * @return $this
      * @throws LocalizedException
      */
     public function beforeSave()
     {
         $value = trim((string) $this->getValue());
-        $fontSize = LegalNote::sanitizeFontSize($value);
+        $fontSize = $this->legalNote->sanitizeFontSize($value);
 
         if ($value !== '' && $fontSize === '') {
             throw new LocalizedException(
