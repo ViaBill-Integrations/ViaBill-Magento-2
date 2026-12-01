@@ -29,6 +29,13 @@ div.pricetag-wrapper-basket {
     float: right;
 }
 
+//  ViaBill logo and title in the list of payment methods, see web/template/payment/form.html.
+//  The height of the logo is set inline from the module settings ("Logo height").
+.viabill-logo + .viabill-title {
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
 //  Legal note (credit warning) in the ViaBill payment methods, see
 //  web/template/payment/form.html: a block below the logo, inside the label of the
 //  payment method. Kept unnested so that themes can override it. Its font style and

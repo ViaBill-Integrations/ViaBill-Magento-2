@@ -19,6 +19,8 @@
                 <debug>0</debug>
                 <test_transaction>1</test_transaction>
                 <hide_checkout>0</hide_checkout>
+                <checkout_display>logo</checkout_display>
+                <checkout_logo_height>20px</checkout_logo_height>
                 <legal_note_language>auto</legal_note_language>
                 <legal_note_font_size></legal_note_font_size>
                 <legal_note_font_style>normal</legal_note_font_style>

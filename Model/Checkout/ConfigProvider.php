@@ -8,6 +8,7 @@ namespace Viabillhq\Payment\Model\Checkout;
 use Magento\Checkout\Model\ConfigProviderInterface;
 use Magento\Framework\View\Asset\Repository;
 use Magento\Payment\Gateway\ConfigInterface;
+use Viabillhq\Payment\Model\CheckoutLogo;
 use Viabillhq\Payment\Model\LegalNote;
 use Viabillhq\Payment\Model\PriceTag\PriceTagDataProvider;
 use Viabillhq\Payment\Model\UrlProvider;
@@ -40,6 +41,11 @@ class ConfigProvider implements ConfigProviderInterface
     private $legalNote;
 
     /**
+     * @var CheckoutLogo
+     */
+    private $checkoutLogo;
+
+    /**
      * SessionWrapper constructor.
      *
      * @param UrlProvider $urlProvider
@@ -47,19 +53,22 @@ class ConfigProvider implements ConfigProviderInterface
      * @param ConfigInterface $config
      * @param Repository $repository
      * @param LegalNote $legalNote
+     * @param CheckoutLogo $checkoutLogo
      */
     public function __construct(
         UrlProvider $urlProvider,
         PriceTagDataProvider $priceTag,
         ConfigInterface $config,
         Repository $repository,
-        LegalNote $legalNote
+        LegalNote $legalNote,
+        CheckoutLogo $checkoutLogo
     ) {
         $this->urlProvider = $urlProvider;
         $this->priceTag = $priceTag;
         $this->config = $config;
         $this->repository = $repository;
         $this->legalNote = $legalNote;
+        $this->checkoutLogo = $checkoutLogo;
     }
 
     /**
@@ -93,6 +102,8 @@ class ConfigProvider implements ConfigProviderInterface
 
         $legalNote = $this->legalNote->getText();
         $legalNoteStyle = $this->legalNote->getStyle();
+        $checkoutDisplay = $this->checkoutLogo->getDisplay();
+        $logoStyle = $this->checkoutLogo->getLogoStyle();
 
         $config = [
             'payment' => [
@@ -102,6 +113,8 @@ class ConfigProvider implements ConfigProviderInterface
                     'description' => $this->config->getValue('description'),
                     'legalNote' => $legalNote,
                     'legalNoteStyle' => $legalNoteStyle,
+                    'checkoutDisplay' => $checkoutDisplay,
+                    'logoStyle' => $logoStyle,
                     'logo' => $this->repository->getUrl('Viabillhq_Payment::images/'.$logo_filename.'.png'),
                     'priceTagScript' => $this->config->getValue('price_tag_script'),
                     'priceTag' => [
@@ -116,6 +129,8 @@ class ConfigProvider implements ConfigProviderInterface
                     'description' => $this->config->getValue('description_try'),
                     'legalNote' => $legalNote,
                     'legalNoteStyle' => $legalNoteStyle,
+                    'checkoutDisplay' => $checkoutDisplay,
+                    'logoStyle' => $logoStyle,
                     'logo' => $this->repository->getUrl('Viabillhq_Payment::images/'.$logo_try_filename.'.png')
                 ]
             ]

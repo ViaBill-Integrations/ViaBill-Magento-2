@@ -11,7 +11,14 @@
                class="radio"
                data-bind="attr: {'id': getCode()}, value: getCode(), checked: isChecked, click: selectPaymentMethod, visible: isRadioButtonVisible()" >
         <label data-bind="attr: {'for': getCode()}" class="label">
-            <img class="payment-icon" width="280px" alt="ViaBill - Pay in 30 days" data-bind="attr: {'src': getLogoUrl()}" >
+            <!-- The logo, the title (plain text) or both, as set in "Show at checkout as". The height of the logo is
+                 set in "Logo height", see Model\CheckoutLogo. -->
+            <!-- ko if: showLogo() -->
+            <img class="payment-icon viabill-logo" alt="ViaBill - Pay in 30 days" data-bind="attr: {'src': getLogoUrl(), 'style': getLogoStyle()}" >
+            <!-- /ko -->
+            <!-- ko if: showTitle() -->
+            <span class="viabill-title" data-bind="text: getTitle()"></span>
+            <!-- /ko -->
             <!-- The legal note is placed right below the logo, while this payment method is selected, so it lines
                  up with the logo and is shown above the billing address. It is escaped HTML, see
                  Model\LegalNote::getText(). Styled in css/source/_module.less and by the styling settings of the

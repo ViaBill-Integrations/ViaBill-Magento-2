@@ -81,6 +81,27 @@
                         <frontend_class>validate-number</frontend_class>
                         <config_path>payment/viabill/sort_order</config_path>
                     </field>
+                    <field id="checkout_display" translate="label comment" type="select" sortOrder="526"
+                           showInDefault="1" showInWebsite="1" showInStore="1">
+                        <label>Show at checkout as</label>
+                        <comment>
+                            <![CDATA[How ViaBill is shown in the list of payment methods at checkout: the ViaBill logo, the Title above as plain text (like the other payment methods), or both.]]>
+                        </comment>
+                        <source_model>Viabillhq\Payment\Model\Adminhtml\Source\CheckoutDisplay</source_model>
+                        <config_path>payment/viabill/checkout_display</config_path>
+                    </field>
+                    <field id="checkout_logo_height" translate="label comment" type="text" sortOrder="527"
+                           showInDefault="1" showInWebsite="1" showInStore="1">
+                        <label>Logo height</label>
+                        <comment>
+                            <![CDATA[Height of the ViaBill logo at checkout, e.g. 20px (10px to 100px) or 1.2em. The width follows the height. Leave empty to use the default of 20px.]]>
+                        </comment>
+                        <backend_model>Viabillhq\Payment\Model\Adminhtml\Backend\CheckoutLogoHeight</backend_model>
+                        <config_path>payment/viabill/checkout_logo_height</config_path>
+                        <depends>
+                            <field id="checkout_display" separator=",">logo,logo_title</field>
+                        </depends>
+                    </field>
                     <field id="description" translate="label comment" sortOrder="530" type="textarea"
                            showInDefault="1" showInWebsite="1" showInStore="1">
                         <label>Description</label>

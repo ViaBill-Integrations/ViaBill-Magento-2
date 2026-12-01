@@ -113,6 +113,29 @@ define(
 
             getLogoUrl: function () {
                 return window.checkoutConfig.payment.viabill_try.logo;
+            },
+
+            /**
+             * Get the inline style of the logo (its height), built from the module settings.
+             */
+            getLogoStyle: function () {
+                return window.checkoutConfig.payment.viabill_try.logoStyle || 'height:20px;width:auto';
+            },
+
+            /**
+             * Whether the ViaBill logo is shown in the list of payment methods.
+             */
+            showLogo: function () {
+                return window.checkoutConfig.payment.viabill_try.checkoutDisplay !== 'title';
+            },
+
+            /**
+             * Whether the title of the payment method is shown as text in the list of payment methods.
+             */
+            showTitle: function () {
+                var display = window.checkoutConfig.payment.viabill_try.checkoutDisplay;
+
+                return display === 'title' || display === 'logo_title';
             }
         });
     }

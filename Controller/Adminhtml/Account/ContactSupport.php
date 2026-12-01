@@ -30,7 +30,7 @@ class ContactSupport extends Action
     /**
      * The ViaBill module version
      */
-    public const ADDON_VERSION = '5.1.5';
+    public const ADDON_VERSION = '5.1.6';
 
     /**
      * Contact From Action.
