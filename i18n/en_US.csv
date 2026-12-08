@@ -30,9 +30,9 @@ Critical,Critical
 Major,Major
 Minor,Minor
 Notice,Notice
-"On Hold","En espera"
-"Pending","Pendiente"
-"Pending Payment","Pago pendiente"
+"On Hold","On Hold"
+"Pending","Pending"
+"Pending Payment","Pending Payment"
 "Processing","Processing"
 "Suspected Fraud","Suspected Fraud"
 "Authorize Only","Authorize Only"
